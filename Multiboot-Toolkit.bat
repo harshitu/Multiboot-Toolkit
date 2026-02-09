@@ -193,6 +193,23 @@ if "%GPT%"=="true" (
 )
 call :unhide.partition %mpart%
 
+if not "%installInExisting%"=="y" goto :extractdata
+:skipForExistingPartitn
+call :select.partition
+:repeat
+for /f "tokens=2 delims=: " %%a in ('^(echo select disk %disk% ^& echo select partition %chosenDiskpart% ^& echo select volume ^& echo filesystems^) ^| diskpart ^| findstr "Type"') do (set "fs=%%a" & goto :next)
+:next
+echo fs '%fs%'
+    if not "%fs%"=="FAT32" (
+        setlocal enabledelayedexpansion
+        echo Selected Partition is not Fat32
+        choice /c cpq /cs /n /m "Launch PartAssist and convert to Fat32 [P] or to Continue with it [C]: "
+        if !errorlevel! == 2 ntfs2fat32 & goto :repeat
+        endlocal
+    )
+call :unhide.partition %chosenPartition%
+label %freedrive%: %DATA%
+
 :extractdata
 call :colortool
 call :scan.label %DATA%
@@ -1168,7 +1185,7 @@ exit /b 0
     if not "%~2"=="legacydisable" (
         echo %spaces%%_lang0132_%
         cd /d "%tmp%\grub2"
-            grub-install --target=i386-pc --force --boot-directory=%ducky%\BOOT \\.\physicaldrive%disk% >nul 2>&1
+            grub-install --target=i386-pc --force --boot-directory=%ducky%\BOOT \\.\physicaldrive%disk% 
         cd /d "%tmp%\grub2\i386-pc"
             copy "lnxboot.img" "%ducky%\BOOT\grub\i386-pc" >nul
         cd /d "%ducky%\BOOT\grub\i386-pc"
@@ -1176,11 +1193,11 @@ exit /b 0
     )
     :: install grub2 for EFI mode
     cd /d "%tmp%\grub2"
-        call :get.path rpath %ESP1%
+        if "%installInExisting%"=="y" (call :get.path rpath %DATA%) else (call :get.path rpath %ESP1%)
         echo %spaces%%_lang0133_%
-        grub-install --target=i386-efi --efi-directory=%rpath% --boot-directory=%ducky%\BOOT --bootloader-id=grub --modules=progress --removable >nul 2>&1
+        grub-install --target=i386-efi --efi-directory=%rpath% --boot-directory=%ducky%\BOOT --bootloader-id=grub --modules=progress --removable 
         echo %spaces%%_lang0134_%
-        grub-install --target=x86_64-efi --efi-directory=%rpath% --boot-directory=%ducky%\BOOT --bootloader-id=grub --modules=progress --removable >nul 2>&1
+        grub-install --target=x86_64-efi --efi-directory=%rpath% --boot-directory=%ducky%\BOOT --bootloader-id=grub --modules=progress --removable 
         :: copy to multiboot data partition
         copy "%rpath%\EFI\BOOT\BOOTX64.EFI"  "%ducky%\EFI\BOOT\grubx64.efi"  /y >nul
         copy "%rpath%\EFI\BOOT\BOOTIA32.EFI" "%ducky%\EFI\BOOT\grubia32.efi" /y >nul
@@ -1197,6 +1214,27 @@ exit /b 0
     cd /d "%bindir%"
 exit /b 0
 
+:select.partition
+cd /d "%bindir%"
+    call colortool.bat
+    mode con lines=20 cols=100
+    partassist /list:%disk%
+    call :count.partition
+    if not defined partcount (
+        echo Disk is Unallocated. please create partition first then select.
+        timeout /t 15 > nul & exit
+    )
+    :part.selection 
+    echo.
+    choice /c 0123456789 /cs /n /m "Partition Number [ ? ] = "
+    if %errorlevel% geq 1 if %errorlevel% leq 10 (set /a chosenPartition=%errorlevel%-1 & set chosenDiskpart=%errorlevel%)
+    if %chosenPartition% gtr %partcount% color 0e & echo. & echo %_lang0104_% & timeout /t 15 >nul & goto :part.selection
+    chcp 437 >nul
+    powershell -ExecutionPolicy Bypass -File "Print Partition Selection.ps1" -SelectedDisk %Disk% -SelectedPartition %chosenPartition%
+    set /p "m=Press c to confirm above selected partition: "<nul
+    for /f %%k in ('powershell -NoProfile -Command "[console]::ReadKey($true).KeyChar"') do set "k=%%k" &echo.
+    if /i not %k%==c goto :part.selection
+exit /b 0
 
 :gdisk
     cd /d "%bindir%"
@@ -1263,6 +1301,10 @@ exit /b 0
     echo.
     call :printc "++++++++++++++++++++++++++++++++++++++++++++++++++"
     echo.
+    choice /c yn /cs /n /m ">%spaces%Install in existing partition [ y/n ] >"
+        if errorlevel 1 set "installInExisting=y"
+        if errorlevel 2 set "installInExisting=n"
+    if "%installInExisting%"=="y" set "secureboot=n" & exit /b 0
     choice /c yn /cs /n /m "%_symbol_%%spaces%%_lang0114_%"
         if errorlevel 1 set "installmodules=y"
         if errorlevel 2 set "installmodules=n"
