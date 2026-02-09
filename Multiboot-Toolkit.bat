@@ -81,6 +81,7 @@ call :checkdisktype
     color 0e & echo. & echo %_lang0104_% & timeout /t 15 >nul & goto :bootableCreator
 
 :removable
+if "%installInExisting%"=="y" goto :skipForExistingPartitn
 call :colortool
 :: prepare partitions space for removable Media
 echo.
