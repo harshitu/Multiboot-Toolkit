@@ -194,6 +194,7 @@ call :unhide.partition %mpart%
 :extractdata
 call :colortool
 call :scan.label %DATA%
+    if "%installInExisting%"=="y" rename %ducky%\EFI\BOOT BOOTA
     if "%ducky%"=="%freedrive%:" (
         7z x "data.7z" -o"%ducky%\" -aoa -y
     ) else (
@@ -229,7 +230,7 @@ cd /d "%bindir%"
 cd /d "%tmp%\rEfind_themes\%rtheme%\icons"
     echo.
     echo %_symbol_%%spaces%%_lang0111_% %rtheme%
-    call :rEFInd.icons %ducky%
+    call :rEFInd.icons %ducky% installing
     echo.
     echo %_symbol_%%spaces%%_lang0113_% %gtheme%
     call :install.gtheme
@@ -247,6 +248,10 @@ if "%secureboot%"=="y" (
 :: start modules installer
 if "%installmodules%"=="y" call :moduleInstaller
 
+if "%installInExisting%"=="y" (
+    rename %ducky%\EFI\BOOT MULTIBOOT
+    rename %ducky%\EFI\BOOTA BOOT
+    )
 mountvol %ducky% /d
 call :check.letter
 call :clean.bye
@@ -1137,15 +1142,16 @@ exit /b 0
 
 
 :rEFInd.icons
-    copy "grubx64.png" "%~1\EFI\BOOT\grubx64.png" >nul
-    copy "grubx64.png" "%~1\EFI\BOOT\grubia32.png" >nul
-    copy "os_linux.icns" "%~1\EFI\BOOT\OneFileLinux.png" >nul
-    copy "winsetupx64.png" "%~1\EFI\BOOT\winsetupx64.png" >nul
-    copy "winsetupx64.png" "%~1\EFI\BOOT\winsetupia32.png" >nul
-    copy "winsetupx64.png" "%~1\EFI\BOOT\winsetupfmx64.png" >nul
-    copy "winsetupx64.png" "%~1\EFI\BOOT\winsetupfmia32.png" >nul
-    copy "xorbootx64.png" "%~1\EFI\BOOT\xorbootx64.png" >nul
-    xcopy "others" "%~1\EFI\BOOT\" /e /g /h /r /y /q >nul
+	if "%~2"=="installing" (set "BOOT=BOOT") else ( if "%installInExisting%"=="y" (set "BOOT=MULTIBOOT") else (set "BOOT=BOOT") )
+    copy "grubx64.png" "%~1\EFI\%BOOT%\grubx64.png" >nul
+    copy "grubx64.png" "%~1\EFI\%BOOT%\grubia32.png" >nul
+    copy "os_linux.icns" "%~1\EFI\%BOOT%\OneFileLinux.png" >nul
+    copy "winsetupx64.png" "%~1\EFI\%BOOT%\winsetupx64.png" >nul
+    copy "winsetupx64.png" "%~1\EFI\%BOOT%\winsetupia32.png" >nul
+    copy "winsetupx64.png" "%~1\EFI\%BOOT%\winsetupfmx64.png" >nul
+    copy "winsetupx64.png" "%~1\EFI\%BOOT%\winsetupfmia32.png" >nul
+    copy "xorbootx64.png" "%~1\EFI\%BOOT%\xorbootx64.png" >nul
+    xcopy "others" "%~1\EFI\%BOOT%\" /e /g /h /r /y /q >nul
 exit /b 0
 
 
