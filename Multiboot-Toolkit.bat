@@ -2020,7 +2020,7 @@ exit /b 0
         )
         call :rEFInd.icons %ducky%
     :: Install rEFind theme
-    call :get.path rpath %ESP1%
+    if "%installInExisting%"=="y" (call :get.path rpath %DATA%) else (call :get.path rpath %ESP1%)
     echo.
     echo %_symbol_%%spaces%%_lang0138_%
     call :delete.hidden "%rpath%\EFI\BOOT\themes" >nul
