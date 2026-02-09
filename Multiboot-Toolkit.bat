@@ -1749,6 +1749,7 @@ exit /b 0
         call :get.config Themes rtheme config.ini
         call :get.config Themes gtheme config.ini
         call :get.config Device secureboot config.ini
+        call :get.config Device installInExisting config.ini
     cd /d "%bindir%"
 exit /b 0
 
@@ -1771,6 +1772,7 @@ exit /b 0
             echo secureboot=%secureboot%
             echo virtualdisk=%virtualdisk%
             echo isGrub2Default=false
+            echo installInExisting=%installInExisting%
             echo.
         )
 exit /b 0
