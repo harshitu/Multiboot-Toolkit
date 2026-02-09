@@ -111,6 +111,7 @@ call :unhide.partition 0
 goto :extractdata
 
 :External
+if "%installInExisting%"=="y" goto :skipForExistingPartitn
 call :scan.label %DATA%
 :: prepare partitions space for External hard disk media
 call :count.partition
@@ -978,9 +979,9 @@ exit /b 0
 :count.partition
     set "partcount="
     :: count the total number of partition in a disk
-    for /f "tokens=3 delims=#" %%b in (
-        'wmic partition get name ^| findstr /i "#%disk%,"'
-        ) do set "partcount=%%b"
+    for /f %%b in (
+        'wmic partition where "DiskIndex=%disk%" get DeviceID ^| findstr /R "^Disk #" ^| find /c /v ""'
+        ) do set partcount=%%b
 exit /b 0
 
 
@@ -1064,6 +1065,7 @@ exit /b 0
 
 :create.rpart
     echo.
+    if "%installInExisting%"=="y" goto :skip1
     echo %_symbol_%%spaces%%_lang0129_%
     (
         echo select disk %disk%
@@ -1072,6 +1074,7 @@ exit /b 0
         echo assign letter=%freedrive%
         echo exit
     ) | diskpart >nul
+    :skip1
 exit /b 0
 
 
