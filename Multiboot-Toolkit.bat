@@ -244,6 +244,11 @@ if "%secureboot%"=="y" (
     cd /d "%bindir%\secureboot\EFI\Boot"
         xcopy "backup" "%ducky%\EFI\Boot\backup\" /e /g /h /r /y /q >nul
 )
+if "%installInExisting%"=="y" (
+    rename %ducky%\EFI\BOOT\bootia32.efi winpeia32.efi
+    rename %ducky%\EFI\BOOT\bootx64.efi winpex64.efi
+    call :pushdata.rEFInd
+)
 :: start modules installer
 if "%installmodules%"=="y" call :moduleInstaller
 
