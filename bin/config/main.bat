@@ -6,6 +6,8 @@ if "%~1"=="" set "ESP1=REFIND"
 if "%~2"=="" set "ESP2=M-ESP"
 if "%~3"=="" set "DATA=MULTIBOOT"
 
+if not "%installInExisting%"=="y" (set winpe=boot) else set winpe=winpe
+
 cd /d "%bindir%\config"
     xcopy /s /y "grubcfg" "%ducky%\BOOT\grub\" >nul
 
@@ -341,12 +343,12 @@ exit /b 0
     echo    fi
     echo    if [ "${grub_cpu}" == "x86_64" ]; then
     echo       menuentry "%_config0100_%" --class win8 {
-    echo           chainloader /EFI/BOOT/bootx64.efi
+    echo           chainloader /EFI/BOOT/%winpe%x64.efi
     echo       }
     echo    fi
     echo    if [ "${grub_cpu}" == "i386" ]; then
     echo        menuentry "%_config0100_%" --class win8 { 
-    echo            chainloader /EFI/BOOT/bootia32.efi
+    echo            chainloader /EFI/BOOT/%winpe%ia32.efi
     echo        }
     echo    fi
     echo fi
