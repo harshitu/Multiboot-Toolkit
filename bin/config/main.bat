@@ -2,9 +2,11 @@
 set "ESP1=%~1"
 set "ESP2=%~2"
 set "DATA=%~3"
-if "%~1"=="" set "ESP1=REFIND"
+if "%~1"=="" if "%installInExisting%"=="y" (set "ESP1=MULTIBOOT") else set "ESP1=REFIND"
 if "%~2"=="" set "ESP2=M-ESP"
 if "%~3"=="" set "DATA=MULTIBOOT"
+
+if not "%installInExisting%"=="y" (set BOOT=BOOT) else set BOOT=MULTIBOOT
 
 cd /d "%bindir%\config"
     xcopy /s /y "grubcfg" "%ducky%\BOOT\grub\" >nul
@@ -264,14 +266,14 @@ goto :eof
 >>"main.cfg" (
 
     echo.
-    echo if [ -e "/EFI/BOOT/grubfmx64.efi" ]; then
+    echo if [ -e "/EFI/%BOOT%/grubfmx64.efi" ]; then
     echo    menuentry "%_config0115_% - full" --class refind {
     echo        echo "%_config0126_%"
     echo        if [ "${grub_platform}" == "pc" ]; then
-    echo           linux /EFI/BOOT/loadfm
-    echo           initrd /EFI/BOOT/grubfm.iso
+    echo           linux /EFI/%BOOT%/loadfm
+    echo           initrd /EFI/%BOOT%/grubfm.iso
     echo        else
-    echo           chainloader /EFI/BOOT/grubfmx64.efi
+    echo           chainloader /EFI/%BOOT%/grubfmx64.efi
     echo        fi
     echo    }
     echo else
@@ -327,26 +329,26 @@ exit /b 0
 :: WinPE Boot Manager UEFI Menu
 >>"main.cfg" (
     echo if [ "${grub_platform}" == "efi" ]; then
-    echo    if [ -e "($edir)/EFI/BOOT/winpex64.efi" ]; then
+    echo    if [ -e "($edir)/EFI/%BOOT%/winpex64.efi" ]; then
     echo        if [ "${grub_cpu}" == "x86_64" ]; then
     echo           menuentry "%_config0100_%" --class win8 {
-    echo               chainloader "($edir)/EFI/BOOT/winpex64.efi"
+    echo               chainloader "($edir)/EFI/%BOOT%/winpex64.efi"
     echo           }
     echo        fi
     echo        if [ "${grub_cpu}" == "i386" ]; then
     echo           menuentry "%_config0100_%" --class win8 { 
-    echo               chainloader "($edir)/EFI/BOOT/winpeia32.efi"
+    echo               chainloader "($edir)/EFI/%BOOT%/winpeia32.efi"
     echo           }
     echo        fi
     echo    fi
     echo    if [ "${grub_cpu}" == "x86_64" ]; then
     echo       menuentry "%_config0100_%" --class win8 {
-    echo           chainloader /EFI/BOOT/bootx64.efi
+    echo           chainloader /EFI/%BOOT%/bootx64.efi
     echo       }
     echo    fi
     echo    if [ "${grub_cpu}" == "i386" ]; then
     echo        menuentry "%_config0100_%" --class win8 { 
-    echo            chainloader /EFI/BOOT/bootia32.efi
+    echo            chainloader /EFI/%BOOT%/bootia32.efi
     echo        }
     echo    fi
     echo fi
@@ -369,21 +371,21 @@ exit /b 0
     echo if [ "${grub_platform}" == "efi" ]; then
     echo    if [ "${grub_cpu}" == "x86_64" ]; then
     echo       menuentry "%_config0133_%" --class iso {
-    echo           chainloader /EFI/BOOT/winsetupfmx64.efi
+    echo           chainloader /EFI/%BOOT%/winsetupfmx64.efi
     echo       }
     echo        if [ -e "/BOOT/bootmgr/winsetupx64.efi" ]; then
     echo           menuentry "%_config0129_%" --class strelec {
-    echo               chainloader /EFI/BOOT/winsetupx64.efi
+    echo               chainloader /EFI/%BOOT%/winsetupx64.efi
     echo           }
     echo        fi
     echo    fi
     echo    if [ "${grub_cpu}" == "i386" ]; then
     echo       menuentry "%_config0133_%" --class iso {
-    echo           chainloader /EFI/BOOT/winsetupfmia32.efi
+    echo           chainloader /EFI/%BOOT%/winsetupfmia32.efi
     echo       }
     echo        if [ -e "/BOOT/bootmgr/winsetupia32.efi" ]; then
     echo            menuentry "%_config0129_%" --class strelec { 
-    echo                chainloader /EFI/BOOT/winsetupia32.efi
+    echo                chainloader /EFI/%BOOT%/winsetupia32.efi
     echo            }
     echo        fi
     echo    fi
@@ -399,8 +401,8 @@ exit /b 0
     echo           }
     echo        fi
     echo           menuentry "%_config0133_%" --class iso {
-    echo               linux /EFI/BOOT/loadfm
-    echo               initrd /EFI/BOOT/winsetupfm.iso
+    echo               linux /EFI/%BOOT%/loadfm
+    echo               initrd /EFI/%BOOT%/winsetupfm.iso
     echo           }
     echo        if [ -e "/BOOT/bootmgr/bootisowim" ]; then
     echo           menuentry "%_config0129_%" --class strelec {
@@ -486,9 +488,9 @@ exit /b 0
     echo        search -f /EFI/Microsoft/Boot/bootmgfw.efi -s root
     echo        chainloader /EFI/Microsoft/Boot/bootmgfw.efi
     echo    }
-    echo    if [ -e "/EFI/BOOT/OneFileLinux.efi" ]; then
+    echo    if [ -e "/EFI/%BOOT%/OneFileLinux.efi" ]; then
     echo        menuentry "One File Linux" --class icon-linux {
-    echo            chainloader /EFI/BOOT/OneFileLinux.efi
+    echo            chainloader /EFI/%BOOT%/OneFileLinux.efi
     echo        }
     echo    fi
     echo fi
